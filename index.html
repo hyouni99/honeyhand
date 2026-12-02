@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#bfe6ff">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>허니핸드 놀이공원</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 말랑말랑 귀여운 놀이공원, 친구끼리 노는 말투
+   IDEA: 사탕 색 놀이공원 지도 — 회전목마, 롤러코스터, 매점, 방명록 게시판
+   PICTURE: 움직이는 놀이공원 장면 자체가 메인, 2등신 캐릭터가 걸어다니고 탑승
+   COLOUR and TYPE: 하늘색·잔디색 바탕, 핑크·레몬 포인트, 갈색 선 / Jua + Gowun Dodum
+   LAYOUT: 제목, 탭 3개(놀이공원·꾸미기·방명록), 모바일 세로 쌓기 */
+:root{color-scheme:only light;--bg:#e9f6ff;--ink:#3b2a2a;--card:#fffdf8;--line:#3b2a2a;--pink:#ff6fa8;--yellow:#ffd54f;--mint:#7fd8c3;--muted:#7a6a66}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.tab,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.wrap{max-width:1120px;margin:0 auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0}
+h1 b{font-weight:400;color:var(--pink)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2.5px solid var(--line)}
+nav .wrap{display:flex;gap:6px;padding:8px max(4vw,14px) 0;overflow-x:auto}
+.tab{flex:none;text-decoration:none;color:var(--ink);font-size:18px;padding:8px 16px;border-radius:14px 14px 0 0;border:2.5px solid transparent;border-bottom:0}
+.tab[aria-current=page]{background:var(--card);border-color:var(--line)}
+section{display:none}section.on{display:block}
+button{font-size:17px;min-height:44px;padding:8px 16px;border:2.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button.pri{background:var(--pink);color:#fff}
+button.yel{background:var(--yellow)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,textarea{font:16px "Gowun Dodum",sans-serif;padding:10px 12px;border:2.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);width:100%}
+.park{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.stage{position:relative;border:3px solid var(--line);border-radius:26px;overflow:hidden;background:#c9f0c0;box-shadow:0 6px 0 var(--line)}
+.stage svg{display:block;width:100%;height:auto;user-select:none;touch-action:manipulation}
+.gate{position:absolute;inset:auto 0 0 0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(transparent,rgba(233,246,255,.96) 40%)}
+.gate p{margin:0;font-size:15px;text-align:center}
+.menu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,88%);background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 6px 0 var(--line);display:none}
+.menu.on{display:block}
+.menu h3{margin:0 0 4px;font-size:22px}
+.menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.menu .grid button{font-size:15px;padding:6px 8px;display:flex;align-items:center;gap:6px;justify-content:center}
+.menu .grid button.wide{grid-column:1/-1}
+.swatch{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:20px;padding:16px}
+.card h3{margin:0 0 8px;font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 140px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.status{font-family:Jua;font-size:18px;margin:0 0 10px}
+.who{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:270px;overflow:auto}
+.who li{display:flex;align-items:center;gap:8px;font-size:15px}
+.who svg{width:34px;height:38px;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;background:#c4c4c4;flex:none}.dot.live{background:#22c55e}
+.who small{color:var(--muted);margin-left:auto;white-space:nowrap}
+/* scene */
+.gst{transition:transform 1.1s cubic-bezier(.4,.1,.3,1)}
+.nm{font:12px Jua,sans-serif;text-anchor:middle;fill:#3b2a2a;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.mine .nm{fill:#e2357b}
+.bub rect{fill:#fff;stroke:#3b2a2a;stroke-width:1.8}.bub text{font:12px "Gowun Dodum",sans-serif;text-anchor:middle;fill:#3b2a2a}
+.place{cursor:pointer}
+.place:hover{filter:brightness(1.05)}
+.off{opacity:.5}
+/* editor */
+.ed{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+.pv{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:10px;box-shadow:0 6px 0 var(--line)}
+.pv svg{display:block;width:100%;height:auto;max-height:400px;background:radial-gradient(circle at 50% 55%,#fff 0 52%,#ffe6f1 53%);border-radius:16px}
+.pv .cap{text-align:center;font-family:Jua;font-size:19px;margin-top:6px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}
+.cats button{flex:none;border-radius:999px;font-size:16px;box-shadow:none;min-height:40px;padding:6px 16px}
+.cats button.on{background:var(--ink);color:#fff}
+.lbl{font-family:Jua;font-size:17px;margin:6px 0 8px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sw button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;box-shadow:none}
+.sw button.on{outline:3px solid var(--ink);outline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;box-shadow:none;border-radius:16px;font-size:14px;background:#fff}
+.tile svg{width:100%;height:76px}
+.tile.on{background:#fff1a8;box-shadow:0 3px 0 var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+/* guestbook */
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.note{background:#fff6c9;border:2.5px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:10px;box-shadow:0 4px 0 var(--line)}
+.note:nth-child(3n+2){background:#dff3ff}.note:nth-child(3n){background:#ffe3ef}
+.note svg{width:48px;height:54px;flex:none}
+.note b{font-family:Jua;font-weight:400;font-size:16px}
+.note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.note small{color:var(--muted);font-size:13px}
+.note .x{margin-left:auto;align-self:flex-start;min-height:32px;padding:2px 10px;font-size:13px;box-shadow:none}
+.empty{color:var(--muted);text-align:center;padding:28px;border:2.5px dashed var(--line);border-radius:18px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-family:Jua;font-size:16px;transition:.25s;z-index:20;pointer-events:none;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 14px 40px}
+@media(max-width:820px){.park,.ed,.book{grid-template-columns:minmax(0,1fr)}.pv svg{max-height:280px}}
+@media(prefers-reduced-motion:reduce){.gst{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1><b id="parkName">허니핸드</b> 놀이공원</h1>
+  <p class="sub">오늘은 땡땡이치고 놀자~~</p>
+</div></header>
+<nav><div class="wrap">
+  <a class="tab" href="#park" data-t="park">놀이공원</a>
+  <a class="tab" href="#dress" data-t="dress">꾸미기</a>
+  <a class="tab" href="#book" data-t="book">방명록</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+<section id="park">
+  <div class="park">
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 400 680" aria-label="놀이공원 지도"></svg>
+      <div class="menu" id="menu">
+        <h3>허니 매점</h3>
+        <p class="hint" style="margin:0">뭐 먹을래? 하나만 들 수 있어!</p>
+        <div class="grid">
+          <button class="wide yel" data-buy="churro">츄러스 (시나몬 설탕 듬뿍)</button>
+          <button data-buy="slush-blue"><span class="swatch" style="background:#4fb8ff"></span>블루하와이</button>
+          <button data-buy="slush-straw"><span class="swatch" style="background:#ff5a7a"></span>딸기</button>
+          <button data-buy="slush-lemon"><span class="swatch" style="background:#ffe14f"></span>레몬</button>
+          <button data-buy="slush-grape"><span class="swatch" style="background:#a46bff"></span>포도</button>
+          <button class="wide" id="menuClose">안 먹을래</button>
+        </div>
+      </div>
+      <div class="gate" id="gate"><p>입장권 대신 캐릭터가 필요해요!</p><button class="pri" id="gateBtn">내 캐릭터 만들고 입장하기</button></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <p class="status" id="status">아직 입장 전</p>
+        <div class="row" id="actRow">
+          <button id="offBtn" class="pri" hidden>내리기</button>
+          <button id="eatBtn" class="yel" hidden>한 입 먹기</button>
+          <button id="tossBtn" hidden>버리기</button>
+          <button id="myEdit">내 캐릭터 꾸미기</button>
+        </div>
+        <p class="hint">바닥을 누르면 걸어가요. 회전목마, 롤러코스터, 매점, 방명록 게시판을 눌러 보세요.</p>
+        <div class="row" style="margin-top:10px">
+          <input id="say" maxlength="30" placeholder="한마디 (예: 같이 타자!)">
+          <button id="sayBtn">말하기</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>놀러 온 친구들 <span id="cnt" class="hint"></span></h3>
+        <ul class="who" id="who"></ul>
+      </div>
+      <p class="hint" id="mode"></p>
+    </div>
+  </div>
+</section>
+
+<section id="dress">
+  <div class="ed">
+    <div class="pv"><svg id="pv" viewBox="-20 -40 160 180"></svg><div class="cap" id="pvCap">나</div></div>
+    <div>
+      <div class="cats" id="cats"></div>
+      <div id="optBody"></div>
+      <div class="row" style="margin-top:14px"><input id="nick" maxlength="12" placeholder="닉네임 (필수)"></div>
+      <div class="acts">
+        <button class="pri" id="saveBtn">입장하기</button>
+        <button id="randBtn">랜덤 꾸미기</button>
+        <button id="resetBtn">되돌리기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="book">
+  <div class="book">
+    <div class="card">
+      <h3>오늘 어땠어?</h3>
+      <textarea id="msg" rows="5" maxlength="300" placeholder="롤러코스터 세 번 탔다! 츄러스 최고"></textarea>
+      <div class="row" style="margin-top:10px"><button class="pri" id="postBtn">남기기</button><span class="hint" style="margin:0">한 사람당 한 장, 다시 쓰면 고쳐져요.</span></div>
+    </div>
+    <div id="notes" class="notes"></div>
+  </div>
+</section>
+</div></main>
+<footer>오늘도 꿀같은 하루 ♡<br>
+<button id="adminBtn" style="min-height:34px;padding:2px 12px;font-size:13px;margin-top:10px;box-shadow:none">관리자</button>
+<form id="adminForm" class="row" style="display:none;justify-content:center;margin-top:10px"><input id="adminCode" type="password" placeholder="관리자 코드" style="max-width:200px"><button type="submit">확인</button></form></footer>
+<div id="toast"></div>
+
+<script type="module">
+/* ====== Firebase 설정값 (결혼식 홈페이지와 같은 프로젝트) ====== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCKSJiwzw6xm1wagsQwcXJJ8wIotDD8ZIY",
+  authDomain:"suhyoun-wedding-46149.firebaseapp.com",
+  projectId:"suhyoun-wedding-46149",
+  storageBucket:"suhyoun-wedding-46149.firebasestorage.app",
+  messagingSenderId:"18762866817",
+  appId:"1:18762866817:web:d8d4d95b32761352426d80"
+};
+/* 놀이공원 이름 바꾸려면 여기만 고치면 돼요 */
+const PARK_NAME='허니핸드';
+/* ================================================================ */
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,collection,setDoc,deleteDoc,getDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const O='#3b2a2a';
+const SKINS=['#FFE9DC','#F8D3B8','#E2AE88','#A8724F'];
+const HCS=['#6b4a2f','#2e2321','#a0622d','#f2cf7a','#ff9cc4','#8fdcc8','#b9a2f0'];
+const OCS=['#9fd3ff','#ffb3cf','#fff1a8','#b8ecd4','#d7c5ff','#ff8a7a','#ffffff','#5b6bd6','#ffcf8a','#3b3b46'];
+const BANDC=['#ffffff','#ffc2dc','#a77a55','#3b3b46','#ff9f43','#fff1a8','#c9b6ff'];
+const BALC=['#ff5a7a','#ff9cc4','#ffd54f','#6cc7ff','#7fd8c3','#b18cff','#ffffff'];
+const HAIRS=[['twin','양갈래'],['bob','단발'],['long','긴머리'],['pony','포니테일'],['bun','똥머리'],['short','짧은머리'],['curly','뽀글']];
+const FACES=[['smile','방긋'],['happy','신남'],['wow','두근'],['tongue','메롱'],['sleepy','졸림']];
+const OUTFITS=[['overall','멜빵바지'],['tee','티셔츠'],['dress','원피스'],['hoodie','후드티'],['skirt','셔츠+치마']];
+const BANDS=[['none','없음'],['bunny','토끼'],['cat','고양이'],['bear','곰돌이'],['fox','여우'],['puppy','강아지'],['ribbon','리본'],['devil','악마뿔']];
+const BALLOONS=[['none','없음'],['heart','하트'],['round','동글'],['star','별'],['bear','곰돌이']];
+const GLASSES=[['none','없음'],['sun','선글라스'],['heart','하트 안경'],['round','동글 안경']];
+const HOLDS=['churro','slush-blue','slush-straw','slush-lemon','slush-grape'];
+const SLUSH={'slush-blue':'#4fb8ff','slush-straw':'#ff5a7a','slush-lemon':'#ffe14f','slush-grape':'#a46bff'};
+const DEF={skin:SKINS[0],hair:'twin',hc:HCS[0],face:'smile',outfit:'overall',oc:OCS[0],band:'bunny',bc:'#ffffff',balloon:'heart',blc:BALC[0],glasses:'none'};
+const HEX=/^#[0-9a-fA-F]{6}$/;
+const keys=l=>l.map(x=>x[0]);
+function clean(c){c=c&&typeof c==='object'?c:{};const pk=(v,l,f)=>keys(l).includes(v)?v:f,hx=(v,f)=>HEX.test(v)?v:f;
+  return{skin:hx(c.skin,DEF.skin),hair:pk(c.hair,HAIRS,DEF.hair),hc:hx(c.hc,DEF.hc),face:pk(c.face,FACES,DEF.face),outfit:pk(c.outfit,OUTFITS,DEF.outfit),oc:hx(c.oc,DEF.oc),band:pk(c.band,BANDS,DEF.band),bc:hx(c.bc,DEF.bc),balloon:pk(c.balloon,BALLOONS,DEF.balloon),blc:hx(c.blc,DEF.blc),glasses:pk(c.glasses,GLASSES,DEF.glasses)}}
+function shade(h,a){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*(1+a))));return'#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+
+/* ---------- 2등신 캐릭터 ---------- */
+const P=(d,f,w=2.4)=>`<path d="${d}" fill="${f}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const L=(d,w=2.2,c=O)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const C=(x,y,r,f,w=2.2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${O}" stroke-width="${w}"/>`;
+const limb=(d,c,w=7)=>L(d,w+4.4)+L(d,w,c);
+const BANG='M26 54 Q22 15 60 15 Q98 15 94 54 Q88 34 75 31 Q67 40 57 32 Q45 40 35 35 Q28 42 26 54 Z';
+function balloon(t,c,hx,hy){
+  if(t==='none')return'';
+  let r=L(`M${hx} ${hy} Q${hx-16} ${(hy+12)/2} 14 12`,1.4);
+  const hi=`<ellipse cx="9" cy="-20" rx="3" ry="5" fill="#fff" opacity=".7" transform="rotate(-25 9 -20)"/>`;
+  if(t==='round')r+=P('M11 10 L17 10 L14 5 Z',c,1.6)+`<ellipse cx="14" cy="-10" rx="14" ry="16" fill="${c}" stroke="${O}" stroke-width="2.2"/>`+hi;
+  if(t==='heart')r+=P('M14 10 C-6 -4 -2 -26 14 -16 C30 -26 34 -4 14 10 Z',c)+hi;
+  if(t==='star')r+=P('M14 -28 L19 -15 L33 -15 L22 -6 L26 8 L14 0 L2 8 L6 -6 L-5 -15 L9 -15 Z',c)+`<circle cx="9" cy="-13" r="2.5" fill="#fff" opacity=".7"/>`;
+  if(t==='bear')r+=C(2,-22,6,c)+C(26,-22,6,c)+C(14,-10,14,c)+`<circle cx="9" cy="-12" r="1.8" fill="${O}"/><circle cx="19" cy="-12" r="1.8" fill="${O}"/><ellipse cx="14" cy="-6" rx="4" ry="3" fill="#fff" stroke="${O}" stroke-width="1.4"/>`+hi;
+  return r}
+function hairBack(t,h){
+  if(t==='long')return P('M27 50 Q22 94 34 100 L86 100 Q98 94 93 50 Z',h);
+  if(t==='twin')return P('M24 52 Q8 66 14 92 Q24 96 30 74 Z',h)+P('M96 52 Q112 66 106 92 Q96 96 90 74 Z',h);
+  if(t==='pony')return P('M88 30 Q114 40 104 86 Q96 74 92 70 Q100 50 84 36 Z',h);
+  if(t==='bun')return C(60,14,13,h,2.4);
+  return''}
+function hairFront(t,h){
+  switch(t){
+  case'bob':return P('M25 50 Q21 13 60 14 Q99 13 95 50 L96 76 Q91 80 86 74 L86 40 Q73 30 60 37 Q47 30 34 40 L34 74 Q29 80 24 76 Z',h);
+  case'short':return P('M27 52 Q23 16 60 15 Q97 16 93 52 L88 38 L82 42 L78 31 L70 38 L64 29 L58 37 L52 29 L46 38 L40 32 L34 42 Z',h);
+  case'curly':return[[30,44],[30,32],[38,22],[49,16],[60,14],[71,16],[82,22],[90,32],[90,44],[45,30],[60,26],[75,30]].map(([x,y])=>C(x,y,9,h,2.2)).join('');
+  case'twin':return P(BANG,h)+C(26,50,4,'#ff6fa8',1.6)+C(94,50,4,'#ff6fa8',1.6);
+  case'pony':return P(BANG,h)+C(88,32,4,'#ff6fa8',1.6);
+  default:return P(BANG,h)}}
+function face(f){
+  const eye=(x)=>`<ellipse cx="${x}" cy="57" rx="4.2" ry="5.4" fill="${O}"/><circle cx="${x+1.4}" cy="55" r="1.6" fill="#fff"/>`;
+  let r=`<ellipse cx="39" cy="66" rx="6.5" ry="3.8" fill="#ffaac4" opacity=".75"/><ellipse cx="81" cy="66" rx="6.5" ry="3.8" fill="#ffaac4" opacity=".75"/>`;
+  if(f==='smile')r+=eye(47)+eye(73)+L('M56 67 Q60 71 64 67');
+  if(f==='happy')r+=L('M42 59 Q47 52 52 59',2.6)+L('M68 59 Q73 52 78 59',2.6)+P('M54 65 Q60 75 66 65 Z','#ff8fa8',2);
+  if(f==='wow')r+=eye(47)+eye(73)+`<ellipse cx="60" cy="69" rx="3" ry="3.8" fill="#ff8fa8" stroke="${O}" stroke-width="2"/>`+L('M41 47 L49 45M71 45 L79 47',2);
+  if(f==='tongue')r+=eye(47)+L('M68 54 L76 57.5 L68 61',2.4)+L('M55 66 Q60 69 65 66')+P('M58 67 Q58 74 61.5 74 Q65 74 64 67','#ff8fa8',1.8);
+  if(f==='sleepy')r+=L('M42 58 L52 58',2.6)+L('M68 58 L78 58',2.6)+L('M57 68 Q60 66 63 68')+`<text x="88" y="38" font-size="9" fill="${O}" font-family="sans-serif">z</text>`;
+  return r}
+function glasses(g){
+  if(g==='sun')return P('M38 52 H56 V58 Q56 64 47 64 Q38 64 38 58 Z',O,1.5)+P('M64 52 H82 V58 Q82 64 73 64 Q64 64 64 58 Z',O,1.5)+L('M56 54 H64',2)+L('M41 55 L45 54',1.4,'#fff');
+  if(g==='heart'){const h=x=>P(`M${x} 64 C${x-12} 56 ${x-9} 46 ${x} 52 C${x+9} 46 ${x+12} 56 ${x} 64 Z`,'#ff5a7a',1.6);return h(47)+h(73)+L('M56 55 H64',1.8)}
+  if(g==='round')return`<g fill="none" stroke="${O}" stroke-width="2"><circle cx="47" cy="57" r="8"/><circle cx="73" cy="57" r="8"/><path d="M55 56h10"/></g>`;
+  return''}
+function band(t,c){
+  if(t==='none')return'';
+  const arc=L('M27 38 Q60 2 93 38',5.6)+L('M27 38 Q60 2 93 38',3,c==='#ffffff'?'#ffc2dc':c);
+  const pink='#ffb3cf';
+  switch(t){
+  case'bunny':return P('M42 26 Q30 -22 43 -26 Q55 -24 52 22 Z',c)+P('M44 18 Q38 -12 44 -16 Q49 -12 48 18 Z',pink,1.4)+P('M78 22 Q75 -24 87 -26 Q100 -22 88 26 Z',c)+P('M76 18 Q76 -12 81 -16 Q87 -12 80 18 Z',pink,1.4)+arc;
+  case'cat':return P('M30 34 L34 4 L54 22 Z',c)+P('M35 27 L37 13 L46 22 Z',pink,1.4)+P('M90 34 L86 4 L66 22 Z',c)+P('M85 27 L83 13 L74 22 Z',pink,1.4)+arc;
+  case'fox':return P('M28 36 L30 -4 L54 20 Z',c)+P('M33 28 L33 6 L46 20 Z','#fff',1.4)+P('M92 36 L90 -4 L66 20 Z',c)+P('M87 28 L87 6 L74 20 Z','#fff',1.4)+arc;
+  case'bear':return C(32,20,11,c)+C(32,20,5.5,pink,1.4)+C(88,20,11,c)+C(88,20,5.5,pink,1.4)+arc;
+  case'puppy':return arc+P('M30 30 Q10 30 14 60 Q24 64 34 40 Z',c)+P('M90 30 Q110 30 106 60 Q96 64 86 40 Z',c);
+  case'ribbon':return arc+P('M60 16 Q42 2 38 14 Q38 26 60 18 Z',c==='#ffffff'?'#ff6fa8':c)+P('M60 16 Q78 2 82 14 Q82 26 60 18 Z',c==='#ffffff'?'#ff6fa8':c)+C(60,17,4.5,c==='#ffffff'?'#ff6fa8':c,2);
+  case'devil':return P('M38 28 L40 4 L52 22 Z','#ff5a5a')+P('M82 28 L80 4 L68 22 Z','#ff5a5a')+arc;
+  }return''}
+function outfit(of,o){
+  const dk=shade(o,-.18),top='M45 84 Q60 80 75 84 L76 107 Q60 110 44 107 Z';
+  switch(of){
+  case'tee':return P('M46 104 L74 104 L75 117 L62 117 L60 112 L58 117 L45 117 Z','#5b6bd6')+P(top,o)+P('M45 86 L38 95 L43 98 L47 93 Z',o,2)+P('M75 86 L82 95 L77 98 L73 93 Z',o,2)+C(60,94,3.5,'#fff',1.4);
+  case'dress':return P('M46 84 Q60 80 74 84 L84 118 Q60 124 36 118 Z',o)+L('M38 112 Q49 117 60 112 Q71 117 82 112',1.5)+P('M52 82 L60 89 L68 82 Z','#fff',1.6);
+  case'overall':return P(top,'#fff')+P('M45 100 L75 100 L75 118 L62 118 L60 112 L58 118 L45 118 Z',o)+P('M50 90 L70 90 L70 102 L50 102 Z',o)+L('M50 90 L47 83M70 90 L73 83',2.6,o)+C(52,92,1.6,'#fff',1)+C(68,92,1.6,'#fff',1);
+  case'hoodie':return P('M47 108 L73 108 L73 118 L62 118 L60 113 L58 118 L47 118 Z','#3b3b46')+P('M44 84 Q60 79 76 84 L77 110 Q60 113 43 110 Z',o)+P('M52 98 L68 98 L66 106 L54 106 Z',dk,1.6)+L('M56 84 L55 93M64 84 L65 93',1.5);
+  case'skirt':return P('M46 100 L74 100 L82 119 Q60 123 38 119 Z',o)+P('M45 84 Q60 80 75 84 L75 102 Q60 104 45 102 Z','#fff')+P('M55 84 L60 90 L65 84 L63 93 L60 90 L57 93 Z','#ff5a7a',1.4);
+  }return''}
+/* st: {pose:'stand'|'up'|'sit', hold, bites} */
+function avatar(c,st={}){
+  const pose=st.pose||'stand',s=c.skin,o=c.oc;
+  const sleeve=c.outfit==='hoodie'?o:(c.outfit==='overall'||c.outfit==='skirt')?'#fff':s;
+  const LH=pose==='up'?[31,66]:[37,104],RH=pose==='up'?[89,66]:st.hold?[87,98]:[83,104];
+  let g=balloon(c.balloon,c.blc,LH[0],LH[1]);
+  g+=hairBack(c.hair,c.hc);
+  if(pose==='sit')g+=limb('M52 112 Q46 120 44 126',s)+limb('M68 112 Q74 120 76 126',s)+`<ellipse cx="43" cy="128" rx="5.5" ry="3.6" fill="#fff" stroke="${O}" stroke-width="2"/><ellipse cx="77" cy="128" rx="5.5" ry="3.6" fill="#fff" stroke="${O}" stroke-width="2"/>`;
+  else g+=limb('M53 112 L53 125',s)+limb('M67 112 L67 125',s)+`<ellipse cx="51" cy="128" rx="6.5" ry="4" fill="#fff" stroke="${O}" stroke-width="2.2"/><ellipse cx="69" cy="128" rx="6.5" ry="4" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M45 129h12M63 129h12" stroke="#ff6fa8" stroke-width="1.6"/>`;
+  const la=pose==='up'?'M47 90 Q38 80 31 66':'M47 90 Q41 97 37 104';
+  const ra=pose==='up'?'M73 90 Q82 80 89 66':st.hold?'M73 90 Q82 94 87 98':'M73 90 Q79 97 83 104';
+  g+=limb(la,sleeve)+limb(ra,sleeve);
+  g+=outfit(c.outfit,o);
+  g+=hold(st.hold,st.bites||0,RH[0],RH[1]);
+  g+=C(LH[0],LH[1],4.6,s)+C(RH[0],RH[1],4.6,s);
+  g+=`<ellipse cx="60" cy="52" rx="34" ry="32" fill="${s}" stroke="${O}" stroke-width="2.6"/>`;
+  g+=face(c.face)+hairFront(c.hair,c.hc)+glasses(c.glasses)+band(c.band,c.bc);
+  return g}
+function hold(h,b,x,y){
+  if(!h)return'';
+  const left=3-Math.max(0,Math.min(2,b|0));
+  if(h==='churro'){const len=10+left*9;
+    return`<g transform="translate(${x} ${y}) rotate(18)"><rect x="-4" y="${-len-4}" width="8" height="${len}" rx="4" fill="#d9954a" stroke="${O}" stroke-width="2"/>`+
+      Array.from({length:left*2},(_,i)=>`<path d="M-2.5 ${-8-i*4.5} v-2.6M1.5 ${-9-i*4.5} v-2.6" stroke="#a8682c" stroke-width="1.3"/><circle cx="${(i%2?2:-1)}" cy="${-10-i*4.5}" r=".9" fill="#fff"/>`).join('')+
+      `<rect x="-6" y="-6" width="12" height="9" rx="2" fill="#fff" stroke="${O}" stroke-width="1.8"/><path d="M-6 -2h12" stroke="#ff6fa8" stroke-width="1.6"/></g>`}
+  const col=SLUSH[h]||'#4fb8ff',lv=4+left*4;
+  return`<g transform="translate(${x} ${y-4})"><path d="M-8 -16 L8 -16 L6 6 L-6 6 Z" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M${-6+((16-lv)/22)*2} ${6-lv} L${6-((16-lv)/22)*2} ${6-lv} L6 6 L-6 6 Z" fill="${col}" opacity=".9"/><path d="M-9 -16 Q0 -24 9 -16 Z" fill="#fff" stroke="${O}" stroke-width="1.8" opacity=".9"/><path d="M2 -20 L6 -30" stroke="#ff6fa8" stroke-width="2.6" stroke-linecap="round"/></g>`}
+const mini=c=>`<svg viewBox="-4 -28 128 162" aria-hidden="true">${avatar(c)}</svg>`;
+
+/* ---------- 상태 ---------- */
+const $=id=>document.getElementById(id);
+$('parkName').textContent=PARK_NAME;document.title=PARK_NAME+' 놀이공원';
+let F=null,uid=null,isAdmin=false;
+const guests=new Map();let book=new Map();let me=null;
+let draft={...DEF},dirty=false,cat='band';
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+let wq=Promise.resolve();
+function queue(fn){wq=wq.then(fn).catch(()=>toast('저장이 안 됐어요. 잠시 후 다시 해 주세요'));return wq}
+const nameOf=d=>d&&typeof d.nick==='string'&&d.nick.trim()?d.nick.trim().slice(0,12):'친구';
+const isOn=d=>!!d&&typeof d.lastSeen==='number'&&Date.now()-d.lastSeen<150000;
+const sayOf=d=>d&&typeof d.say==='string'&&typeof d.sayAt==='number'&&Date.now()-d.sayAt<8000?d.say.slice(0,30):'';
+const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d;
+const rideOf=d=>isOn(d)&&(d.ride==='carousel'||d.ride==='coaster')?d.ride:null;
+const holdOf=d=>HOLDS.includes(d&&d.hold)?d.hold:null;
+const bitesOf=d=>Number.isInteger(d&&d.bites)?Math.max(0,Math.min(2,d.bites)):0;
+
+/* ---------- 놀이공원 장면 ---------- */
+const NS='http://www.w3.org/2000/svg';const scene=$('scene');
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const TRACK='M30 214 C70 214 80 78 128 78 C176 78 172 192 214 192 C254 192 246 116 286 116 C332 116 312 204 352 204 C378 204 388 214 380 224 L30 224 C18 224 18 214 30 214 Z';
+const DOOR={carousel:[112,450],coaster:[58,262],snack:[300,438],book:[92,590]};
+(function draw(){
+  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs>`;
+  s+=`<rect width="400" height="250" fill="url(#sky)"/><rect y="236" width="400" height="444" fill="#c9f0c0"/>`;
+  [[60,40],[250,30],[350,60]].forEach(([x,y])=>s+=`<g fill="#fff"><circle cx="${x}" cy="${y}" r="12"/><circle cx="${x+14}" cy="${y-5}" r="15"/><circle cx="${x+30}" cy="${y}" r="11"/><rect x="${x}" y="${y}" width="30" height="11"/></g>`);
+  s+=`<path d="M200 680 L200 600 Q200 470 112 470 M200 560 Q200 460 300 460 M200 520 L200 300 Q200 262 120 262 L58 262" fill="none" stroke="#fff2d6" stroke-width="34" stroke-linecap="round"/>`;
+  [[20,300],[372,282],[30,470],[380,560],[250,620],[330,250]].forEach(([x,y])=>s+=`<rect x="${x-3}" y="${y}" width="6" height="16" fill="#a77a55"/><circle cx="${x}" cy="${y-4}" r="15" fill="#7fcf7a" stroke="${O}" stroke-width="2"/><circle cx="${x-5}" cy="${y-8}" r="3" fill="#ff9cc4"/>`);
+  [[150,520],[260,540],[330,600],[140,640],[60,350]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${['#ff9cc4','#ffd54f','#fff'][i%3]}" stroke="${O}" stroke-width="1"/>`);
+  // coaster
+  s+=`<g class="place" data-place="coaster"><rect x="0" y="60" width="400" height="180" fill="transparent"/>`;
+  s+=`<g id="supports"></g><path d="${TRACK}" fill="none" stroke="${O}" stroke-width="9" stroke-linejoin="round"/><path id="track" d="${TRACK}" fill="none" stroke="#ff6fa8" stroke-width="5" stroke-linejoin="round"/><path d="${TRACK}" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 6"/>`;
+  s+=`<rect x="22" y="226" width="80" height="18" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/><text x="62" y="240" text-anchor="middle" font-family="Jua" font-size="12" fill="${O}">롤러코스터</text></g>`;
+  // carousel
+  s+=`<g class="place" data-place="carousel"><ellipse cx="112" cy="414" rx="98" ry="26" fill="#ffd6e7" stroke="${O}" stroke-width="2.6"/><ellipse cx="112" cy="408" rx="98" ry="26" fill="#fff" stroke="${O}" stroke-width="2.6"/><g id="horses"></g>`;
+  let roof='';const st=['#ff6fa8','#fff'];for(let i=0;i<8;i++){const x1=16+i*24,x2=x1+24;roof+=`<path d="M112 282 L${x1} 330 L${x2} 330 Z" fill="${st[i%2]}"/>`}
+  s+=roof+`<path d="M112 282 L16 330 L208 330 Z" fill="none" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  for(let i=0;i<8;i++)s+=`<circle cx="${28+i*24}" cy="332" r="12" fill="${st[(i+1)%2]}" stroke="${O}" stroke-width="2"/>`;
+  s+=`<rect x="12" y="318" width="200" height="14" fill="#ffd54f" stroke="${O}" stroke-width="2.2" rx="5"/><path d="M112 282 V264" stroke="${O}" stroke-width="2.4"/><path d="M112 264 L128 270 L112 276 Z" fill="#7fd8c3" stroke="${O}" stroke-width="2"/><text x="112" y="329" text-anchor="middle" font-family="Jua" font-size="11" fill="${O}">회전목마</text></g>`;
+  // snack
+  s+=`<g class="place" data-place="snack"><rect x="246" y="340" width="108" height="80" fill="#fff6e8" stroke="${O}" stroke-width="2.4" rx="4"/><rect x="240" y="388" width="120" height="34" fill="#fff" stroke="${O}" stroke-width="2.4" rx="6"/>`;
+  for(let i=0;i<5;i++)s+=`<rect x="${240+i*24}" y="388" width="12" height="34" fill="#ffd54f" opacity=".8"/>`;
+  s+=`<rect x="240" y="388" width="120" height="34" fill="none" stroke="${O}" stroke-width="2.4" rx="6"/>`;
+  for(let i=0;i<6;i++)s+=`<path d="M${236+i*21.5} 330 h21.5 v14 a10.75 10.75 0 0 1 -21.5 0 Z" fill="${i%2?'#fff':'#ff6fa8'}" stroke="${O}" stroke-width="2"/>`;
+  s+=`<rect x="250" y="300" width="100" height="24" rx="10" fill="#fff" stroke="${O}" stroke-width="2.2"/><text x="300" y="317" text-anchor="middle" font-family="Jua" font-size="13" fill="${O}">츄러스 · 슬러시</text>`;
+  s+=`<g transform="translate(272 384) rotate(-12)"><rect x="-4" y="-26" width="8" height="26" rx="4" fill="#d9954a" stroke="${O}" stroke-width="2"/></g><g transform="translate(330 384)"><path d="M-8 -18 L8 -18 L6 0 L-6 0 Z" fill="#4fb8ff" stroke="${O}" stroke-width="2"/><path d="M-9 -18 Q0 -26 9 -18Z" fill="#fff" stroke="${O}" stroke-width="1.8"/></g><g transform="translate(302 384)"><path d="M-8 -18 L8 -18 L6 0 L-6 0 Z" fill="#ff5a7a" stroke="${O}" stroke-width="2"/><path d="M-9 -18 Q0 -26 9 -18Z" fill="#fff" stroke="${O}" stroke-width="1.8"/></g></g>`;
+  // book board
+  s+=`<g class="place" data-place="book"><rect x="58" y="532" width="7" height="52" fill="#a77a55" stroke="${O}" stroke-width="1.8"/><rect x="120" y="532" width="7" height="52" fill="#a77a55" stroke="${O}" stroke-width="1.8"/><rect x="44" y="500" width="98" height="52" rx="8" fill="#f2c48d" stroke="${O}" stroke-width="2.4"/><text x="93" y="518" text-anchor="middle" font-family="Jua" font-size="14" fill="${O}">방명록</text><rect x="54" y="524" width="18" height="18" fill="#fff6c9" stroke="${O}" stroke-width="1.4" transform="rotate(-6 63 533)"/><rect x="80" y="525" width="18" height="18" fill="#dff3ff" stroke="${O}" stroke-width="1.4"/><rect x="106" y="524" width="18" height="18" fill="#ffe3ef" stroke="${O}" stroke-width="1.4" transform="rotate(5 115 533)"/></g>`;
+  // gate
+  s+=`<rect x="128" y="632" width="18" height="48" fill="#ffd54f" stroke="${O}" stroke-width="2.2"/><rect x="254" y="632" width="18" height="48" fill="#ffd54f" stroke="${O}" stroke-width="2.2"/><path d="M120 640 Q200 586 280 640" fill="none" stroke="${O}" stroke-width="14" stroke-linecap="round"/><path d="M120 640 Q200 586 280 640" fill="none" stroke="#ff6fa8" stroke-width="9" stroke-linecap="round"/><text id="gateName" x="200" y="628" text-anchor="middle" font-family="Jua" font-size="15" fill="${O}"></text>`;
+  [[124,606,'#ff5a7a'],[276,606,'#6cc7ff'],[112,616,'#ffd54f'],[288,616,'#7fd8c3']].forEach(([x,y,c])=>s+=`<path d="M${x} ${y+10} V636" stroke="${O}" stroke-width="1"/><ellipse cx="${x}" cy="${y}" rx="7" ry="9" fill="${c}" stroke="${O}" stroke-width="1.8"/>`);
+  scene.innerHTML=s;
+  $('gateName').textContent=PARK_NAME;
+  const tr=$('track'),len=tr.getTotalLength(),sp=$('supports');
+  for(let d=0;d<len;d+=22){const p=tr.getPointAtLength(d);if(p.y<212)el('path',{d:`M${p.x} ${p.y} V232`,stroke:'#b9a2f0','stroke-width':3},sp)}
+  el('g',{id:'car'},scene.querySelector('[data-place=coaster]'));
+  el('g',{id:'queue'},scene);el('g',{id:'ground','pointer-events':'none'},scene);
+})();
+function charG(layer,sc,id){
+  const g=el('g',{class:'gst','data-id':id||''},layer);
+  el('ellipse',{cx:0,cy:1,rx:14,ry:4,fill:'rgba(0,0,0,.13)'},g);
+  const inner=el('g',{transform:`scale(${sc}) translate(-60,-130)`},g);
+  const nm=el('text',{class:'nm',y:14},g);
+  const bub=el('g',{class:'bub',style:'display:none'},g);el('rect',{rx:9,height:22},bub);el('text',{},bub);
+  return{g,inner,nm,bub,key:'',sc}}
+function setBubble(o,t){if(!t){o.bub.style.display='none';return}
+  const w=Math.min(190,16+[...t].length*11),y=-(170*o.sc)-12;const r=o.bub.firstChild,x=o.bub.lastChild;
+  r.setAttribute('x',-w/2);r.setAttribute('y',y);r.setAttribute('width',w);x.setAttribute('y',y+15);x.textContent=t;o.bub.style.display=''}
+const gl={};
+function posOf(d){return[num(d.x,14,386,200),num(d.y,250,665,660)]}
+function render(){
+  const G=$('ground'),seen=new Set();
+  for(const [id,d] of guests){
+    if(rideOf(d))continue;
+    seen.add(id);if(!gl[id])gl[id]=charG(G,.36,id);
+    const o=gl[id],cfg=clean(d.cfg),key=JSON.stringify([cfg,holdOf(d),bitesOf(d)]);
+    if(o.key!==key){o.inner.innerHTML=avatar(cfg,{hold:holdOf(d),bites:bitesOf(d)});o.key=key}
+    const [x,y]=posOf(d);o.g.style.transform=`translate(${x}px,${y}px)`;
+    o.nm.textContent=nameOf(d)+(id===uid?' (나)':'');o.g.classList.toggle('mine',id===uid);o.g.classList.toggle('off',!isOn(d));
+    setBubble(o,sayOf(d));
+  }
+  for(const id in gl)if(!seen.has(id)){gl[id].g.remove();delete gl[id]}
+  ridersUpdate();renderWho();renderStatus();
+  $('gate').style.display=me?'none':'';
+}
+/* 탑승자 */
+let carRiders=[],horseRiders=[],coasterQueue=[];
+const riderMk=(d,pose,sc,tx,ty)=>`<g transform="translate(${tx} ${ty}) scale(${sc}) translate(-60,-112)">${avatar(clean(d.cfg),{pose,hold:pose==='up'?null:holdOf(d),bites:bitesOf(d)})}</g>`;
+function ridersUpdate(){
+  const list=r=>[...guests].filter(([,d])=>rideOf(d)===r).sort((a,b)=>(a[1].rideAt||0)-(b[1].rideAt||0));
+  const co=list('coaster'),ca=list('carousel');
+  const cKey=JSON.stringify(co.map(([id,d])=>[id,d.cfg])),hKey=JSON.stringify(ca.map(([id,d])=>[id,d.cfg,d.hold,d.bites]));
+  if(cKey!==ridersUpdate.c){ridersUpdate.c=cKey;carRiders=co.slice(0,3);coasterQueue=co.slice(3);
+    $('car').innerHTML=carRiders.map(([,d],i)=>riderMk(d,'up',.2,-14+i*14,-4)).join('')+`<rect x="-26" y="-6" width="52" height="15" rx="6" fill="#ffd54f" stroke="${O}" stroke-width="2.2"/><circle cx="-16" cy="10" r="3.5" fill="#fff" stroke="${O}" stroke-width="1.6"/><circle cx="16" cy="10" r="3.5" fill="#fff" stroke="${O}" stroke-width="1.6"/><path d="M26 -6 Q34 -4 30 8" fill="#ff6fa8" stroke="${O}" stroke-width="2"/>`;
+    const q=$('queue');q.innerHTML=coasterQueue.map(([,d],i)=>`<g transform="translate(${30+i*18} 258)"><g transform="scale(.26) translate(-60,-130)">${avatar(clean(d.cfg))}</g></g>`).join('')+(coasterQueue.length?`<text x="${30}" y="276" font-family="Jua" font-size="10" fill="${O}">줄 서는 중</text>`:'')}
+  if(hKey!==ridersUpdate.h){ridersUpdate.h=hKey;horseRiders=ca.slice(0,6);buildHorses()}
+}
+const SADDLE=['#ff6fa8','#6cc7ff','#ffd54f','#7fd8c3','#b18cff','#ff9f43'];
+let horses=[];
+function buildHorses(){
+  const H=$('horses');H.innerHTML='';horses=[];
+  const col=el('g',{},H);col.innerHTML=`<rect x="104" y="330" width="16" height="80" fill="#ffd54f" stroke="${O}" stroke-width="2.2"/><path d="M104 350h16M104 370h16M104 390h16" stroke="#ff6fa8" stroke-width="2"/>`;horses.push({g:col,col:true});
+  for(let i=0;i<6;i++){const g=el('g',{},H);const r=horseRiders[i];
+    g.innerHTML=`<path class="pole" d="M0 -60 V12" stroke="#d8a93a" stroke-width="3"/><path d="M-10 6 L-14 18M-4 7 L-6 18M6 7 L8 18M12 5 L16 16" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="17" ry="9.5" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M12 -2 Q18 -18 24 -20 Q32 -18 30 -10 Q24 -8 20 0 Z" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M14 -6 Q16 -18 22 -22" fill="none" stroke="#ff9cc4" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="-15" r="1.4" fill="${O}"/><path d="M-17 -2 Q-26 0 -24 10" fill="none" stroke="#ff9cc4" stroke-width="4" stroke-linecap="round"/><path d="M-7 -9 Q0 -12 7 -9 L6 -3 L-6 -3 Z" fill="${SADDLE[i]}" stroke="${O}" stroke-width="1.6"/>`+
+      (r?riderMk(r[1],'sit',.28,0,-6):'');
+    horses.push({g,i,pole:g.querySelector('.pole')})}
+}
+let t0=performance.now();
+const tr=$('track'),TL=tr.getTotalLength();
+function frame(now){
+  const t=(now-t0)/1000,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const s=reduce?0:(t*70)%TL,p=tr.getPointAtLength(s),p2=tr.getPointAtLength((s+2)%TL);
+  const ang=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;
+  $('car').setAttribute('transform',`translate(${p.x} ${p.y-7}) rotate(${ang})`);
+  const base=reduce?0:t*0.6,items=[];
+  for(const h of horses){if(h.col){items.push([380,h]);continue}
+    const a=base+h.i*Math.PI/3,x=112+74*Math.cos(a),y=384+16*Math.sin(a)+(reduce?0:Math.sin(t*3+h.i)*4);
+    h.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${Math.cos(a+Math.PI/2)>0?-1:1},1)`);
+    h.pole.setAttribute('d',`M0 ${(330-y).toFixed(1)} V12`);items.push([y,h])}
+  items.sort((a,b)=>a[0]-b[0]);const H=$('horses');items.forEach(([,h])=>H.appendChild(h.g));
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function svgPt(e){const m=scene.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):{x:0,y:0}}
+let pending=null;
+scene.addEventListener('click',e=>{
+  if(!me){toast('먼저 캐릭터를 만들어 주세요!');openEditor();return}
+  const pl=e.target.closest('[data-place]');
+  if(pl){const k=pl.dataset.place,[x,y]=DOOR[k];
+    if(rideOf(me)&&k===me.ride)return;
+    saveMe({ride:null,x,y});clearTimeout(pending);
+    pending=setTimeout(()=>{
+      if(k==='carousel'){saveMe({ride:'carousel',rideAt:Date.now()});toast('회전목마 출발~ 빙글빙글')}
+      if(k==='coaster'){saveMe({ride:'coaster',rideAt:Date.now()});const n=[...guests.values()].filter(d=>rideOf(d)==='coaster').length;toast(n>3?'줄 서는 중! 앞사람 내리면 탈 수 있어':'안전바 내려갑니다~ 꺄아아!')}
+      if(k==='snack')$('menu').classList.add('on');
+      if(k==='book')location.hash='book';
+    },900);return}
+  const p=svgPt(e);if(p.y<248){toast('거긴 하늘이야!');return}
+  clearTimeout(pending);$('menu').classList.remove('on');
+  saveMe({ride:null,x:Math.round(Math.max(14,Math.min(386,p.x))),y:Math.round(Math.max(252,Math.min(665,p.y)))});
+});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;e.stopPropagation();
+  saveMe({hold:b.dataset.buy,bites:0});$('menu').classList.remove('on');toast(b.dataset.buy==='churro'?'츄러스 get! 설탕 묻었다':'슬러시 get! 머리 띵 조심')});
+$('menuClose').onclick=()=>$('menu').classList.remove('on');
+$('offBtn').onclick=()=>{if(!me)return;const [x,y]=DOOR[me.ride]||[200,500];saveMe({ride:null,x,y});toast('재밌었다! 또 탈래?')};
+$('eatBtn').onclick=()=>{if(!me||!holdOf(me))return;const b=bitesOf(me)+1;
+  if(b>=3){saveMe({hold:null,bites:0});toast('다 먹었다! 맛있었당')}else{saveMe({bites:b});toast(holdOf(me)==='churro'?'바삭바삭~':'쭈욱~ 시원해')}};
+$('tossBtn').onclick=()=>{saveMe({hold:null,bites:0});toast('쓰레기는 쓰레기통에 쏙')};
+function saveMe(patch){
+  me={...me,...patch,at:Date.now()};guests.set(uid,me);render();
+  if(F&&uid){const b={cfg:me.cfg,nick:me.nick||'',x:num(me.x,14,386,200),y:num(me.y,250,665,660),at:me.at,lastSeen:Date.now(),say:typeof me.say==='string'?me.say:'',sayAt:typeof me.sayAt==='number'?me.sayAt:0,ride:me.ride==='carousel'||me.ride==='coaster'?me.ride:null,rideAt:typeof me.rideAt==='number'?me.rideAt:0,hold:holdOf(me),bites:bitesOf(me)};
+    queue(()=>F.set('park_guests/'+uid,b))}}
+function say(){const t=$('say').value.trim().slice(0,30);if(!t)return;if(!me){toast('입장하면 말할 수 있어요');return}$('say').value='';saveMe({say:t,sayAt:Date.now()})}
+$('sayBtn').onclick=say;$('say').addEventListener('keydown',e=>{if(e.key==='Enter')say()});
+function renderStatus(){
+  const st=$('status');
+  if(!me){st.textContent='아직 입장 전';['offBtn','eatBtn','tossBtn'].forEach(i=>$(i).hidden=true);return}
+  const r=rideOf(me),h=holdOf(me);
+  const food=h==='churro'?'츄러스':h?'슬러시':'';
+  st.textContent=r==='carousel'?'회전목마 타는 중 ♪':r==='coaster'?'롤러코스터 타는 중! 꺄아아':food?`${food} 먹는 중 (${3-bitesOf(me)}입 남음)`:'놀이공원 산책 중';
+  $('offBtn').hidden=!r;$('eatBtn').hidden=!h;$('tossBtn').hidden=!h;
+}
+function statusOf(d){const r=rideOf(d),h=holdOf(d);if(!isOn(d))return'집에 감';if(r==='carousel')return'회전목마';if(r==='coaster')return'롤러코스터';if(h==='churro')return'츄러스 냠냠';if(h)return'슬러시 쭈욱';return'산책 중'}
+function renderWho(){
+  const ul=$('who');ul.textContent='';
+  const ids=[...guests.keys()].sort((a,b)=>(isOn(guests.get(b))-isOn(guests.get(a)))||((guests.get(b).at||0)-(guests.get(a).at||0)));
+  $('cnt').textContent=`${guests.size}명 · 지금 ${[...guests.values()].filter(isOn).length}명`;
+  if(!ids.length){const li=document.createElement('li');li.textContent='아직 아무도 없어요. 첫 번째로 놀러 와!';li.style.color='var(--muted)';ul.appendChild(li);return}
+  for(const id of ids){const d=guests.get(id),li=document.createElement('li');
+    li.innerHTML=`<span class="dot${isOn(d)?' live':''}"></span>`+mini(clean(d.cfg));
+    const n=document.createElement('span');n.textContent=nameOf(d)+(id===uid?' (나)':'');
+    const s=document.createElement('small');s.textContent=statusOf(d);li.append(n,s);ul.appendChild(li)}
+}
+$('gateBtn').onclick=$('myEdit').onclick=()=>openEditor();
+
+/* ---------- 꾸미기 ---------- */
+const CATS=[['band','머리띠'],['balloon','풍선'],['hair','헤어'],['face','표정'],['outfit','옷'],['glasses','안경'],['skin','피부']];
+function openEditor(){location.hash='dress'}
+function sw(k,list,val){return`<div class="sw">${list.map(c=>`<button data-k="${k}" data-v="${c}" class="${c===val?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`}
+function tiles(k,list,vb){return`<div class="tiles">${list.map(([v,n])=>`<button class="tile ${draft[k]===v?'on':''}" data-k="${k}" data-v="${v}"><svg viewBox="${vb}">${avatar({...draft,[k]:v,...(k!=='balloon'?{balloon:'none'}:{})})}</svg>${n}</button>`).join('')}</div>`}
+function renderEditor(){
+  $('pv').innerHTML=avatar(draft,{hold:me?holdOf(me):null,bites:me?bitesOf(me):0});
+  $('pvCap').textContent=$('nick').value.trim()||'나';
+  $('cats').innerHTML=CATS.map(([k,n])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${n}</button>`).join('');
+  let b='';
+  if(cat==='band')b=`<div class="lbl">머리띠 색</div>`+sw('bc',BANDC,draft.bc)+`<div class="lbl">동물 머리띠</div>`+tiles('band',BANDS,'14 -30 92 80');
+  if(cat==='balloon')b=`<div class="lbl">풍선 색</div>`+sw('blc',BALC,draft.blc)+`<div class="lbl">풍선 모양</div>`+tiles('balloon',BALLOONS,'-20 -36 150 170');
+  if(cat==='hair')b=`<div class="lbl">머리 색</div>`+sw('hc',HCS,draft.hc)+`<div class="lbl">머리 모양</div>`+tiles('hair',HAIRS,'4 -4 112 108');
+  if(cat==='face')b=`<div class="lbl">표정</div>`+tiles('face',FACES,'26 36 68 44');
+  if(cat==='outfit')b=`<div class="lbl">옷 색</div>`+sw('oc',OCS,draft.oc)+`<div class="lbl">옷 종류</div>`+tiles('outfit',OUTFITS,'24 76 72 58');
+  if(cat==='glasses')b=`<div class="lbl">안경</div>`+tiles('glasses',GLASSES,'26 36 68 44');
+  if(cat==='skin')b=`<div class="lbl">피부색</div>`+sw('skin',SKINS,draft.skin);
+  $('optBody').innerHTML=b;
+  $('saveBtn').textContent=me?'저장하기':'입장하기';
+}
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderEditor()}};
+$('optBody').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;draft[b.dataset.k]=b.dataset.v;dirty=true;renderEditor()};
+$('nick').addEventListener('input',()=>$('pvCap').textContent=$('nick').value.trim()||'나');
+$('randBtn').onclick=()=>{const r=l=>l[Math.floor(Math.random()*l.length)];
+  draft={skin:r(SKINS),hair:r(keys(HAIRS)),hc:r(HCS),face:r(keys(FACES)),outfit:r(keys(OUTFITS)),oc:r(OCS),band:r(keys(BANDS).slice(1)),bc:r(BANDC),balloon:r(keys(BALLOONS)),blc:r(BALC),glasses:Math.random()<.3?r(keys(GLASSES).slice(1)):'none'};dirty=true;renderEditor()};
+$('resetBtn').onclick=()=>{draft=me?clean(me.cfg):{...DEF};dirty=false;renderEditor()};
+$('saveBtn').onclick=()=>{
+  const nk=$('nick').value.trim().slice(0,12);if(!nk){toast('닉네임을 써 주세요!');$('nick').focus();return}
+  const first=!me;if(first)me={x:200,y:655,ride:null,hold:null,bites:0};
+  saveMe({cfg:{...draft},nick:nk});dirty=false;
+  if(first){toast(`${PARK_NAME}에 온 걸 환영해!`);location.hash='park'}else toast('저장 완료! 오늘 귀여움 최고')};
+
+/* ---------- 방명록 ---------- */
+function renderBook(){
+  const box=$('notes');box.textContent='';
+  const list=[...book].filter(([,d])=>typeof d.msg==='string'&&d.msg.trim()).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent='아직 아무도 안 썼어요. 첫 번째 방명록 주인공 해 볼래?';box.appendChild(e);return}
+  for(const [id,d] of list){const g=guests.get(id),n=document.createElement('div');n.className='note';n.innerHTML=mini(clean(g&&g.cfg));
+    const body=document.createElement('div');body.style.flex='1';
+    const b=document.createElement('b');b.textContent=nameOf(g);
+    const t=document.createElement('small');t.textContent=' · '+(d.at?new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'');
+    const p=document.createElement('p');p.textContent=d.msg.slice(0,300);body.append(b,t,p);n.appendChild(body);
+    if(id===uid||isAdmin){const x=document.createElement('button');x.className='x';x.textContent='지우기';x.onclick=()=>{book.delete(id);renderBook();if(F)queue(()=>F.del('park_book/'+id))};n.appendChild(x)}
+    box.appendChild(n)}}
+$('postBtn').onclick=()=>{const m=$('msg').value.trim().slice(0,300);if(!m){toast('한 글자라도 써 줘!');return}
+  if(!me){toast('캐릭터 만들고 쓰면 얼굴이 같이 나와요');}
+  const d={msg:m,at:Date.now()};book.set(uid||'me',d);renderBook();toast('방명록 붙였다! 고마워');if(F&&uid)queue(()=>F.set('park_book/'+uid,d))};
+
+/* ---------- 탭 ---------- */
+function route(){const h=(location.hash||'#park').slice(1),t=['park','dress','book'].includes(h)?h:'park';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('.tab').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(t==='dress')renderEditor()}
+window.addEventListener('hashchange',route);
+
+/* ---------- 관리자 ---------- */
+$('adminBtn').onclick=()=>{const f=$('adminForm');f.style.display=f.style.display==='none'?'flex':'none'};
+$('adminForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('adminCode').value.trim();if(!code)return;
+  if(!F){isAdmin=true;renderBook();toast('혼자 보기 모드라 이미 관리자예요');return}
+  try{await F.set('admins/'+uid,{code});isAdmin=true;renderBook();$('adminForm').style.display='none';toast('관리자 인증 완료! 방명록 정리할 수 있어요')}
+  catch{toast('코드가 달라요')}});
+
+/* ---------- 시작 ---------- */
+render();renderBook();route();
+setInterval(render,3000);
+if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.startsWith('여기')){$('mode').textContent='혼자 보기 모드예요.';uid='me'}
+else{
+  $('mode').textContent='연결 중…';
+  try{
+    const app=initializeApp(FIREBASE_CONFIG),store=getFirestore(app);
+    uid=(await signInAnonymously(getAuth(app))).user.uid;
+    F={set:(p,d)=>setDoc(doc(store,p),d),merge:(p,d)=>setDoc(doc(store,p),d,{merge:true}),del:p=>deleteDoc(doc(store,p))};
+    try{isAdmin=(await getDoc(doc(store,'admins/'+uid))).exists()}catch{}
+    const err=()=>{$('mode').textContent='연결이 안 돼요. Firebase 규칙을 확인해 주세요.'};
+    const slow=setTimeout(()=>{$('mode').textContent='연결이 느려요… 잠시만요'},10000);
+    onSnapshot(collection(store,'park_guests'),qs=>{clearTimeout(slow);$('mode').textContent='친구들이 실시간으로 보여요. 이 폰으로 다시 오면 내 캐릭터 그대로!';
+      guests.clear();qs.forEach(d=>guests.set(d.id,d.data()));
+      me=guests.get(uid)?{...guests.get(uid)}:null;
+      if(me&&!dirty){draft=clean(me.cfg);if(document.activeElement!==$('nick'))$('nick').value=typeof me.nick==='string'?me.nick:''}
+      render();renderBook();if(location.hash==='#dress')renderEditor()},err);
+    onSnapshot(collection(store,'park_book'),qs=>{book=new Map();qs.forEach(d=>book.set(d.id,d.data()));const mine=book.get(uid);if(mine&&!$('msg').value)$('msg').value=String(mine.msg||'');renderBook()},err);
+    setInterval(()=>{if(me&&!document.hidden)F.merge('park_guests/'+uid,{lastSeen:Date.now(),nick:me.nick||''}).catch(()=>{})},60000);
+    setTimeout(()=>{if(me)F.merge('park_guests/'+uid,{lastSeen:Date.now(),nick:me.nick||''}).catch(()=>{})},1500);
+  }catch(e){$('mode').textContent='연결이 안 돼요. Firebase 설정을 확인해 주세요.'}
+}
+}
+</script>
+</body>
+</html>
