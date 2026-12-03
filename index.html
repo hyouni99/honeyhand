@@ -24,6 +24,7 @@ header.band{padding-bottom:8px}
 h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0}
 h1 b{font-weight:400;color:var(--pink)}
 .sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+.maker{display:inline-block;margin:8px 0 0;padding:3px 12px;border:2px solid var(--line);border-radius:999px;background:#fff1a8;font-family:Jua,sans-serif;font-size:14px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2.5px solid var(--line)}
 nav .wrap{display:flex;gap:6px;padding:8px max(4vw,14px) 0;overflow-x:auto}
 .tab{flex:none;text-decoration:none;color:var(--ink);font-size:18px;padding:8px 16px;border-radius:14px 14px 0 0;border:2.5px solid transparent;border-bottom:0}
@@ -120,6 +121,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 14px 40p
 <header class="band"><div class="wrap">
   <h1><b id="parkName">허니랜드</b> 놀이공원</h1>
   <p class="sub">오늘은 땡땡이치고 놀자~~</p>
+  <p class="maker">🍯 수현이가 만든 놀이공원</p>
 </div></header>
 <nav><div class="wrap">
   <a class="tab" href="#park" data-t="park">놀이공원</a>
@@ -200,7 +202,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 14px 40p
   </div>
 </section>
 </div></main>
-<footer>오늘도 꿀같은 하루 ♡<br>
+<footer>오늘도 꿀같은 하루 ♡<br>made by 수현 · 허니랜드 주인장<br>
 <button id="adminBtn" style="min-height:34px;padding:2px 12px;font-size:13px;margin-top:10px;box-shadow:none">관리자</button>
 <form id="adminForm" class="row" style="display:none;justify-content:center;margin-top:10px"><input id="adminCode" type="password" placeholder="관리자 코드" style="max-width:200px"><button type="submit">확인</button></form></footer>
 <div class="photo" id="photoBox" role="dialog" aria-label="포토존"><div class="pcard">
@@ -235,8 +237,8 @@ const OCS=['#9fd3ff','#ffb3cf','#fff1a8','#b8ecd4','#d7c5ff','#ff8a7a','#ffffff'
 const BANDC=['#ffffff','#ffc2dc','#a77a55','#3b3b46','#ff9f43','#fff1a8','#c9b6ff'];
 const BALC=['#ff5a7a','#ff9cc4','#ffd54f','#6cc7ff','#7fd8c3','#b18cff','#ffffff'];
 const HAIRS=[['twin','양갈래'],['bob','단발'],['long','긴머리'],['pony','포니테일'],['bun','똥머리'],['short','짧은머리'],['curly','뽀글']];
-const FACES=[['smile','방긋'],['happy','신남'],['wow','두근'],['tongue','메롱'],['sleepy','졸림']];
-const OUTFITS=[['overall','멜빵바지'],['tee','티셔츠'],['dress','원피스'],['hoodie','후드티'],['skirt','셔츠+치마']];
+const FACES=[['smile','방긋'],['happy','신남'],['wow','두근'],['tongue','메롱'],['sleepy','졸림'],['wink','윙크'],['love','하트눈'],['shy','부끄'],['pout','뿌루퉁'],['teary','글썽'],['cat','냥']];
+const OUTFITS=[['overall','멜빵바지'],['tee','티셔츠'],['dress','원피스'],['hoodie','후드티'],['skirt','셔츠+치마'],['stripe','줄무늬티'],['sailor','세일러'],['princess','공주 드레스'],['cardigan','가디건'],['track','츄리닝']];
 const BANDS=[['none','없음'],['bunny','토끼'],['cat','고양이'],['bear','곰돌이'],['fox','여우'],['puppy','강아지'],['ribbon','리본'],['devil','악마뿔']];
 const BALLOONS=[['none','없음'],['heart','하트'],['round','동글'],['star','별'],['bear','곰돌이']];
 const GLASSES=[['none','없음'],['sun','선글라스'],['heart','하트 안경'],['round','동글 안경']];
@@ -286,6 +288,12 @@ function face(f){
   if(f==='happy')r+=L('M42 59 Q47 52 52 59',2.6)+L('M68 59 Q73 52 78 59',2.6)+P('M54 65 Q60 75 66 65 Z','#ff8fa8',2);
   if(f==='wow')r+=eye(47)+eye(73)+`<ellipse cx="60" cy="69" rx="3" ry="3.8" fill="#ff8fa8" stroke="${O}" stroke-width="2"/>`+L('M41 47 L49 45M71 45 L79 47',2);
   if(f==='tongue')r+=eye(47)+L('M68 54 L76 57.5 L68 61',2.4)+L('M55 66 Q60 69 65 66')+P('M58 67 Q58 74 61.5 74 Q65 74 64 67','#ff8fa8',1.8);
+  if(f==='wink')r+=eye(47)+L('M68 58 Q73 52 78 58',2.6)+L('M55 66 Q60 72 65 66');
+  if(f==='love'){const hh=x=>P(`M${x} 62 C${x-8} 56 ${x-6} 49 ${x} 53.5 C${x+6} 49 ${x+8} 56 ${x} 62 Z`,'#ff5a7a',1.6);r+=hh(47)+hh(73)+P('M55 66 Q60 74 65 66 Z','#ff8fa8',1.8)}
+  if(f==='shy')r+=L('M42 56 Q47 61 52 56',2.4)+L('M68 56 Q73 61 78 56',2.4)+L('M35 66 l3 -3M39 67 l3 -3M79 66 l3 -3M83 67 l3 -3',1.4,'#ff4f8b')+L('M57 69 Q60 71 63 69');
+  if(f==='pout')r+=eye(47)+eye(73)+L('M41 48 L51 51M79 48 L69 51',2.2)+L('M56 70 Q60 65 64 70',2.2)+`<ellipse cx="86" cy="64" rx="4" ry="3" fill="#ffaac4"/>`;
+  if(f==='teary')r+=`<ellipse cx="47" cy="57" rx="5" ry="6.4" fill="${O}"/><circle cx="48.8" cy="54.6" r="2.2" fill="#fff"/><circle cx="45.4" cy="59.4" r="1.1" fill="#fff"/><ellipse cx="73" cy="57" rx="5" ry="6.4" fill="${O}"/><circle cx="74.8" cy="54.6" r="2.2" fill="#fff"/><circle cx="71.4" cy="59.4" r="1.1" fill="#fff"/>`+P('M42 63 Q44 68 42 70 Q40 68 42 63 Z','#9fd3ff',1.2)+P('M78 63 Q80 68 78 70 Q76 68 78 63 Z','#9fd3ff',1.2)+L('M55 69 Q57.5 66.5 60 69 Q62.5 71.5 65 69',2);
+  if(f==='cat')r+=eye(47)+eye(73)+L('M53 66 Q56.5 70.5 60 66 Q63.5 70.5 67 66',2.2)+`<path d="M58.5 63 L61.5 63 L60 64.6 Z" fill="${O}"/>`;
   if(f==='sleepy')r+=L('M42 58 L52 58',2.6)+L('M68 58 L78 58',2.6)+L('M57 68 Q60 66 63 68')+`<text x="88" y="38" font-size="9" fill="${O}" font-family="sans-serif">z</text>`;
   return r}
 function glasses(g){
@@ -313,12 +321,17 @@ function outfit(of,o){
   case'dress':return P('M46 84 Q60 80 74 84 L84 118 Q60 124 36 118 Z',o)+L('M38 112 Q49 117 60 112 Q71 117 82 112',1.5)+P('M52 82 L60 89 L68 82 Z','#fff',1.6);
   case'overall':return P(top,'#fff')+P('M45 100 L75 100 L75 118 L62 118 L60 112 L58 118 L45 118 Z',o)+P('M50 90 L70 90 L70 102 L50 102 Z',o)+L('M50 90 L47 83M70 90 L73 83',2.6,o)+C(52,92,1.6,'#fff',1)+C(68,92,1.6,'#fff',1);
   case'hoodie':return P('M47 108 L73 108 L73 118 L62 118 L60 113 L58 118 L47 118 Z','#3b3b46')+P('M44 84 Q60 79 76 84 L77 110 Q60 113 43 110 Z',o)+P('M52 98 L68 98 L66 106 L54 106 Z',dk,1.6)+L('M56 84 L55 93M64 84 L65 93',1.5);
+  case'stripe':return P('M46 104 L74 104 L75 117 L62 117 L60 112 L58 117 L45 117 Z','#3b3b46')+P(top,'#fff')+L('M45.5 89 H74.5M45 95 H75M44.5 101 H75.5',3,o)+P(top,'none');
+  case'sailor':return P('M46 100 L74 100 L82 119 Q60 123 38 119 Z',o)+L('M50 104 L46 118M60 103 V120M70 104 L74 118',1.4)+P(top.replace('107','102').replace('107','102'),'#fff')+P('M47 83 L60 96 L73 83 L75 91 L60 101 L45 91 Z',o,2)+P('M56 96 L52 103 L58 101 Z','#ff5a7a',1.4)+P('M64 96 L68 103 L62 101 Z','#ff5a7a',1.4)+C(60,97,2.8,'#ff5a7a',1.4);
+  case'princess':{const lt=shade(o,.22);return P('M46 84 Q60 80 74 84 L77 98 Q92 110 88 120 Q60 128 32 120 Q28 110 43 98 Z',o)+L('M36 114 Q48 120 60 114 Q72 120 84 114',1.6,'#fff')+P('M46 84 Q60 80 74 84 L75 98 Q60 102 45 98 Z',lt,2)+C(44,87,5.5,lt,2)+C(76,87,5.5,lt,2)+`<circle cx="52" cy="108" r="1.6" fill="#fff"/><circle cx="68" cy="111" r="1.6" fill="#fff"/><circle cx="60" cy="117" r="1.6" fill="#fff"/>`+P('M56 86 L60 82 L64 86 L60 90 Z','#ff6fa8',1.4)}
+  case'cardigan':return P('M46 104 L74 104 L75 117 L62 117 L60 112 L58 117 L45 117 Z','#6b8fd6')+P(top,'#fff')+P('M45 84 Q51 82 56 84 L56 109 Q50 109 44 107 Z',o,2.2)+P('M64 84 Q69 82 75 84 L76 107 Q70 109 64 109 Z',o,2.2)+C(54,92,1.4,'#fff',1)+C(54,99,1.4,'#fff',1)+C(54,106,1.4,'#fff',1);
+  case'track':return P('M46 104 L74 104 L75 118 L62 118 L60 112 L58 118 L45 118 Z',o)+L('M47 106 L46.5 117M73 106 L73.5 117',1.6,'#fff')+P(top,o)+L('M60 84 V108',1.5)+L('M46.5 88 L45.5 105M73.5 88 L74.5 105',1.6,'#fff')+C(60,86,1.6,'#ffd54f',1);
   case'skirt':return P('M46 100 L74 100 L82 119 Q60 123 38 119 Z',o)+P('M45 84 Q60 80 75 84 L75 102 Q60 104 45 102 Z','#fff')+P('M55 84 L60 90 L65 84 L63 93 L60 90 L57 93 Z','#ff5a7a',1.4);
   }return''}
 /* st: {pose:'stand'|'up'|'sit', hold, bites} */
 function avatar(c,st={}){
   const pose=st.pose||'stand',s=c.skin,o=c.oc;
-  const sleeve=c.outfit==='hoodie'?o:(c.outfit==='overall'||c.outfit==='skirt')?'#fff':s;
+  const sleeve=['hoodie','cardigan','track'].includes(c.outfit)?o:['overall','skirt','stripe','sailor'].includes(c.outfit)?'#fff':s;
   const LH=pose==='up'?[31,66]:[37,104],RH=pose==='up'?[89,66]:st.hold?[87,98]:[83,104];
   let g=balloon(c.balloon,c.blc,LH[0],LH[1]);
   g+=hairBack(c.hair,c.hc);
@@ -362,7 +375,7 @@ const nameOf=d=>d&&typeof d.nick==='string'&&d.nick.trim()?d.nick.trim().slice(0
 const isOn=d=>!!d&&typeof d.lastSeen==='number'&&Date.now()-d.lastSeen<150000;
 const sayOf=d=>d&&typeof d.say==='string'&&typeof d.sayAt==='number'&&Date.now()-d.sayAt<8000?d.say.slice(0,30):'';
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d;
-const RIDES=['carousel','coaster','bumper','ferris','viking','cups'];
+const RIDES=['carousel','coaster','bumper','ferris','viking','cups','show'];
 const rideOf=d=>isOn(d)&&RIDES.includes(d.ride)?d.ride:null;
 const holdOf=d=>HOLDS.includes(d&&d.hold)?d.hold:null;
 const bitesOf=d=>Number.isInteger(d&&d.bites)?Math.max(0,Math.min(2,d.bites)):0;
@@ -371,13 +384,13 @@ const bitesOf=d=>Number.isInteger(d&&d.bites)?Math.max(0,Math.min(2,d.bites)):0;
 const NS='http://www.w3.org/2000/svg';const scene=$('scene');
 function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 const TRACK='M30 214 C70 214 80 78 128 78 C176 78 172 192 214 192 C254 192 246 116 286 116 C332 116 312 204 352 204 C378 204 388 214 380 224 L30 224 C18 224 18 214 30 214 Z';
-const DOOR={carousel:[112,450],coaster:[58,262],snack:[300,438],book:[92,590],bumper:[306,606],ferris:[105,898],viking:[228,862],cups:[105,1008],photo:[300,1004]};
+const DOOR={carousel:[112,450],coaster:[58,262],snack:[300,438],book:[92,590],bumper:[306,606],ferris:[105,898],viking:[228,862],cups:[105,1008],photo:[300,1004],show:[196,690]};
 (function draw(){
   let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs>`;
   s+=`<rect width="400" height="250" fill="url(#sky)"/><rect y="236" width="400" height="854" fill="#c9f0c0"/>`;
   [[60,40],[250,30],[350,60]].forEach(([x,y])=>s+=`<g fill="#fff"><circle cx="${x}" cy="${y}" r="12"/><circle cx="${x+14}" cy="${y-5}" r="15"/><circle cx="${x+30}" cy="${y}" r="11"/><rect x="${x}" y="${y}" width="30" height="11"/></g>`);
   s+=`<path d="M200 1090 L200 600 Q200 470 112 470 M200 560 Q200 460 300 460 M200 520 L200 300 Q200 262 120 262 L58 262 M200 898 L105 898 M200 862 L228 862 M200 1004 L300 1004 M200 1008 L105 1008" fill="none" stroke="#fff2d6" stroke-width="34" stroke-linecap="round"/>`;
-  [[20,300],[372,282],[30,470],[384,452],[384,640],[330,250],[22,700],[384,760],[386,900]].forEach(([x,y])=>s+=`<rect x="${x-3}" y="${y}" width="6" height="16" fill="#a77a55"/><circle cx="${x}" cy="${y-4}" r="15" fill="#7fcf7a" stroke="${O}" stroke-width="2"/><circle cx="${x-5}" cy="${y-8}" r="3" fill="#ff9cc4"/>`);
+  [[20,300],[372,282],[30,470],[384,452],[384,640],[330,250],[386,1060],[384,760],[386,900]].forEach(([x,y])=>s+=`<rect x="${x-3}" y="${y}" width="6" height="16" fill="#a77a55"/><circle cx="${x}" cy="${y-4}" r="15" fill="#7fcf7a" stroke="${O}" stroke-width="2"/><circle cx="${x-5}" cy="${y-8}" r="3" fill="#ff9cc4"/>`);
   [[150,520],[372,624],[330,612],[140,640],[60,350]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${['#ff9cc4','#ffd54f','#fff'][i%3]}" stroke="${O}" stroke-width="1"/>`);
   // coaster
   s+=`<g class="place" data-place="coaster"><rect x="0" y="60" width="400" height="180" fill="transparent"/>`;
@@ -404,6 +417,18 @@ const DOOR={carousel:[112,450],coaster:[58,262],snack:[300,438],book:[92,590],bu
   s+=`<rect x="270" y="584" width="72" height="20" rx="7" fill="#fff" stroke="${O}" stroke-width="2.2"/><text x="306" y="599" text-anchor="middle" font-family="Jua" font-size="13" fill="${O}">범퍼카</text></g>`;
   // book board
   s+=`<g class="place" data-place="book"><rect x="58" y="532" width="7" height="52" fill="#a77a55" stroke="${O}" stroke-width="1.8"/><rect x="120" y="532" width="7" height="52" fill="#a77a55" stroke="${O}" stroke-width="1.8"/><rect x="44" y="500" width="98" height="52" rx="8" fill="#f2c48d" stroke="${O}" stroke-width="2.4"/><text x="93" y="518" text-anchor="middle" font-family="Jua" font-size="14" fill="${O}">방명록</text><rect x="54" y="524" width="18" height="18" fill="#fff6c9" stroke="${O}" stroke-width="1.4" transform="rotate(-6 63 533)"/><rect x="80" y="525" width="18" height="18" fill="#dff3ff" stroke="${O}" stroke-width="1.4"/><rect x="106" y="524" width="18" height="18" fill="#ffe3ef" stroke="${O}" stroke-width="1.4" transform="rotate(5 115 533)"/></g>`;
+  // clown show
+  s+=`<g class="place" data-place="show"><rect x="14" y="586" width="168" height="114" fill="transparent"/>`;
+  s+=`<rect x="38" y="618" width="114" height="44" fill="#4b3a8c" stroke="${O}" stroke-width="2"/>`;
+  [[52,628],[80,640],[118,630],[140,646],[66,650]].forEach(([x,y])=>s+=`<path d="M${x} ${y-4} L${x+1.2} ${y-1.2} L${x+4} ${y} L${x+1.2} ${y+1.2} L${x} ${y+4} L${x-1.2} ${y+1.2} L${x-4} ${y} L${x-1.2} ${y-1.2} Z" fill="#ffe14f"/>`);
+  s+=P('M24 620 Q34 640 30 662 L40 662 Q46 640 40 620 Z','#ff5a7a',2)+P('M166 620 Q156 640 160 662 L150 662 Q144 640 150 620 Z','#ff5a7a',2);
+  let rf='';for(let i=0;i<8;i++){const x1=18+i*19.25,x2=x1+19.25;rf+=`<path d="M95 594 L${x1} 624 L${x2} 624 Z" fill="${i%2?'#fff':'#ffd54f'}"/>`}
+  s+=rf+P('M95 594 L18 624 L172 624 Z','none',2.4);for(let i=0;i<8;i++)s+=`<path d="M${18+i*19.25} 624 h19.25 a9.6 7 0 0 1 -19.25 0 Z" fill="${i%2?'#ffd54f':'#ff6fa8'}" stroke="${O}" stroke-width="1.8"/>`;
+  s+=`<text x="95" y="619" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff" stroke="${O}" stroke-width="2.6" paint-order="stroke">삐에로 쇼</text>`;
+  s+=`<path d="M95 594 V584" stroke="${O}" stroke-width="2"/><path d="M95 584 L107 588 L95 592 Z" fill="#ff6fa8" stroke="${O}" stroke-width="1.6"/>`;
+  s+=`<g id="cballs"></g><g id="clown"></g><g id="clownBub" style="display:none"><rect x="104" y="598" rx="8" height="20" width="70" fill="#fff" stroke="${O}" stroke-width="1.8"/><text x="139" y="612" text-anchor="middle" font-family="Jua" font-size="11" fill="${O}"></text></g>`;
+  s+=`<rect x="20" y="660" width="150" height="18" rx="4" fill="#d9954a" stroke="${O}" stroke-width="2.4"/><path d="M20 666 H170" stroke="${O}" stroke-width="1.4"/>`;
+  s+=`<rect x="34" y="687" width="122" height="7" rx="3" fill="#a77a55" stroke="${O}" stroke-width="1.8"/><path d="M42 694 V700M148 694 V700" stroke="${O}" stroke-width="2.4"/><g id="audience"></g></g>`;
   // ferris wheel
   s+=`<g class="place" data-place="ferris"><rect x="20" y="700" width="170" height="190" fill="transparent"/>`;
   s+=L('M105 775 L60 880M105 775 L150 880',8)+L('M105 775 L60 880M105 775 L150 880',4,'#fff');
@@ -426,7 +451,7 @@ const DOOR={carousel:[112,450],coaster:[58,262],snack:[300,438],book:[92,590],bu
   s+=`<rect x="256" y="872" width="88" height="20" rx="8" fill="#fff" stroke="${O}" stroke-width="2.2"/><text x="300" y="887" text-anchor="middle" font-family="Jua" font-size="12" fill="${O}">📸 포토존</text>`;
   s+=`<g transform="translate(372 990)"><path d="M0 0 L-8 14M0 0 L8 14M0 0 V14" stroke="${O}" stroke-width="2"/><rect x="-10" y="-14" width="20" height="13" rx="3" fill="#3b3b46" stroke="${O}" stroke-width="1.6"/><circle cx="0" cy="-7.5" r="4" fill="#9fd3ff" stroke="#fff" stroke-width="1.4"/></g></g>`;
   // lamp posts
-  [[176,620],[224,700],[224,930]].forEach(([x,y])=>s+=`<rect x="${x-2}" y="${y-30}" width="4" height="30" fill="#7a6a66"/><rect x="${x-5}" y="${y-38}" width="10" height="10" rx="3" fill="#fff6c9" stroke="${O}" stroke-width="1.6"/>`);
+  [[230,664],[224,700],[224,930]].forEach(([x,y])=>s+=`<rect x="${x-2}" y="${y-30}" width="4" height="30" fill="#7a6a66"/><rect x="${x-5}" y="${y-38}" width="10" height="10" rx="3" fill="#fff6c9" stroke="${O}" stroke-width="1.6"/>`);
   // gate
   s+=`<g transform="translate(0 410)">`;
   s+=`<rect x="128" y="632" width="18" height="48" fill="#ffd54f" stroke="${O}" stroke-width="2.2"/><rect x="254" y="632" width="18" height="48" fill="#ffd54f" stroke="${O}" stroke-width="2.2"/><path d="M120 640 Q200 586 280 640" fill="none" stroke="${O}" stroke-width="14" stroke-linecap="round"/><path d="M120 640 Q200 586 280 640" fill="none" stroke="#ff6fa8" stroke-width="9" stroke-linecap="round"/><text id="gateName" x="200" y="628" text-anchor="middle" font-family="Jua" font-size="15" fill="${O}"></text>`;
@@ -447,10 +472,10 @@ const DOOR={carousel:[112,450],coaster:[58,262],snack:[300,438],book:[92,590],bu
   for(let i=0;i<14;i++){const a=i*Math.PI/7;LP.push([105+90*Math.cos(a),953+28*Math.sin(a)])}
   for(let i=0;i<16;i++){const u=i/16*2*Math.PI;LP.push([300+4.2*16*Math.pow(Math.sin(u),3)/4.2,950-(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))*3.1])}
   for(let i=0;i<=10;i++){const u=i/10;LP.push([(1-u)*(1-u)*120+2*u*(1-u)*200+u*u*280,(1-u)*(1-u)*1050+2*u*(1-u)*996+u*u*1050])}
-  [[176,587],[224,667],[224,897]].forEach(p=>LP.push(p));
+  [[230,631],[224,667],[224,897]].forEach(p=>LP.push(p));for(let i=0;i<=8;i++)LP.push([22+i*18.5,624-Math.sin(i/8*Math.PI)*16]);
   window.__LP=LP;
   el('g',{id:'car'},scene.querySelector('[data-place=coaster]'));
-  el('g',{id:'queue'},scene);el('g',{id:'bqueue'},scene);['ferris','viking','cups'].forEach(k=>el('g',{id:'q_'+k},scene));el('g',{id:'ground','pointer-events':'none'},scene);
+  el('g',{id:'queue'},scene);el('g',{id:'bqueue'},scene);['ferris','viking','cups','show'].forEach(k=>el('g',{id:'q_'+k},scene));el('g',{id:'ground','pointer-events':'none'},scene);
   const NC=['#fff3a0','#ffc2dc','#bff0ff'];let st2='';for(let i=0;i<40;i++){const x=(i*97)%400,y=(i*53)%220+8;st2+=`<circle class="lamp" cx="${x}" cy="${y}" r="${i%4?1:1.6}" fill="#fff"/>`}
   const nf=el('g',{id:'nightfx','pointer-events':'none'},scene);
   nf.innerHTML=`<defs><filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="400" height="250" fill="#1d2457" opacity=".85"/><rect y="250" width="400" height="840" fill="#101a45" opacity=".38"/><g>${st2}</g><circle cx="340" cy="56" r="16" fill="#fff6c9"/><circle cx="348" cy="50" r="14" fill="#1d2457" opacity=".85"/><g filter="url(#glow)">`+LP.map(([x,y],i)=>`<circle class="lamp" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${NC[i%3]}"/>`).join('')+`</g>`;
@@ -497,6 +522,8 @@ function ridersUpdate(){
   const bu=list('bumper'),bKey=JSON.stringify(bu.map(([id,d])=>[id,d.cfg,d.hold,d.bites]));
   if(bKey!==ridersUpdate.b){ridersUpdate.b=bKey;buildBumpers(bu.slice(0,6));const bq=bu.slice(6);
     $('bqueue').innerHTML=bq.map(([,d],i)=>`<g transform="translate(${244+i*18} 624)"><g transform="scale(.26) translate(-60,-130)">${avatar(clean(d.cfg))}</g></g>`).join('')+(bq.length?`<text x="350" y="630" font-family="Jua" font-size="10" fill="${O}">줄 서는 중</text>`:'')}
+  const sh=list('show');const shK=JSON.stringify(sh.map(([id,d])=>[id,d.cfg,d.hold,d.bites]));
+  if(shK!==ridersUpdate.sh){ridersUpdate.sh=shK;$('audience').innerHTML=sh.slice(0,6).map(([,d],i)=>riderMk(d,'sit',.2,45+i*20,688)).join('');qRender('q_show',sh.slice(6),176,716)}
   const fe=list('ferris'),vi=list('viking'),cu=list('cups');
   const k3=a=>JSON.stringify(a.map(([id,d])=>[id,d.cfg,d.hold,d.bites]));
   if(k3(fe)!==ridersUpdate.f){ridersUpdate.f=k3(fe);buildFerris(fe.slice(0,6));qRender('q_ferris',fe.slice(6),132,914)}
@@ -505,6 +532,19 @@ function ridersUpdate(){
 }
 function qRender(id,arr,x,y){$(id).innerHTML=arr.map(([,d],i)=>`<g transform="translate(${x+i*16} ${y})"><g transform="scale(.26) translate(-60,-130)">${avatar(clean(d.cfg))}</g></g>`).join('')+(arr.length?`<text x="${x}" y="${y+12}" font-family="Jua" font-size="10" fill="${O}">줄 서는 중</text>`:'')}
 const GONC=['#ff6fa8','#6cc7ff','#ffd54f','#7fd8c3','#b18cff','#ff9f43'];
+function clownSvg(up){
+  const W='#fff',ar=up?['M-10 -24 Q-16 -30 -17 -38','M10 -24 Q16 -30 17 -38']:['M-10 -24 Q-17 -18 -15 -12','M10 -24 Q17 -18 15 -12'];
+  const hd=up?[[-17,-38],[17,-38]]:[[-15,-12],[15,-12]];
+  return`<ellipse cx="-8" cy="1" rx="7" ry="3.4" fill="#ff3b5c" stroke="${O}" stroke-width="1.8"/><ellipse cx="8" cy="1" rx="7" ry="3.4" fill="#ff3b5c" stroke="${O}" stroke-width="1.8"/>`+
+   P('M-12 -12 Q-14 -2 -9 0 L-2 0 L0 -6 L2 0 L9 0 Q14 -2 12 -12 Z','#6cc7ff',2)+limb(ar[0],'#ff5a7a',4.6)+limb(ar[1],'#ffd54f',4.6)+
+   P('M0 -27 L-12 -27 L-13 -11 L0 -11 Z','#ff5a7a',2)+P('M0 -27 L12 -27 L13 -11 L0 -11 Z','#ffd54f',2)+C(0,-21,1.8,W,1.2)+C(0,-15,1.8,W,1.2)+
+   C(hd[0][0],hd[0][1],3.2,W,1.8)+C(hd[1][0],hd[1][1],3.2,W,1.8)+
+   [-9,-4.5,0,4.5,9].map(x=>C(x,-27,3.4,W,1.4)).join('')+
+   C(-11,-38,5,'#ff9f43',1.8)+C(11,-38,5,'#ff9f43',1.8)+C(0,-37,10,W,2.2)+
+   `<circle cx="-4" cy="-39" r="1.5" fill="${O}"/><circle cx="4" cy="-39" r="1.5" fill="${O}"/><path d="M-4 -44 V-42M4 -44 V-42" stroke="#4fb8ff" stroke-width="1.6"/>`+
+   P('M-5 -33 Q0 -28 5 -33 Q0 -31 -5 -33 Z','#ff3b5c',1.4)+C(0,-36,2.8,'#ff3b5c',1.4)+P('M-7 -45 L0 -60 L7 -45 Z','#7fd8c3',2)+C(0,-61,2.6,'#ffd54f',1.4)}
+const CLOWN_UP=clownSvg(true),CLOWN_DOWN=clownSvg(false);
+const TRICKS=['저글링 간다~','폴짝폴짝!','박수 짝짝짝!','풍선 받아라~'];let lastTrick=-1;
 let gonds=[],vship=null,vRiders=0,cups=[];
 function buildFerris(riders){const G=$('fgond');G.innerHTML='';gonds=[];
   for(let i=0;i<6;i++){const g=el('g',{},G),r=riders[i];
@@ -559,6 +599,17 @@ function frame(now){
     h.pole.setAttribute('d',`M0 ${(330-y).toFixed(1)} V12`);items.push([y,h])}
   items.sort((a,b)=>a[0]-b[0]);const H=$('horses');items.forEach(([,h])=>H.appendChild(h.g));
   const tt=reduce?0:t;
+  {const tr=Math.floor(tt/4)%4,ph=tt%4,cl=$('clown'),cb=$('cballs');
+    if(tr!==lastTrick){lastTrick=tr;cl.innerHTML=tr===0||tr===3?CLOWN_UP:CLOWN_DOWN;const bb=$('clownBub');bb.style.display='';bb.lastChild.textContent=TRICKS[tr];
+      cb.innerHTML=tr===0?['#ff5a7a','#4fb8ff','#ffd54f'].map(c=>`<circle r="3.4" fill="${c}" stroke="${O}" stroke-width="1.4"/>`).join(''):tr===3?`<path d="M0 0 Q-3 10 2 16" stroke="${O}" stroke-width="1" fill="none"/><ellipse cy="-6" rx="6" ry="7.5" fill="#ff6fa8" stroke="${O}" stroke-width="1.6"/>`:''}
+    let cx=95,cy=660,sx=1,rot=0;
+    if(tr===1){cy=660-Math.abs(Math.sin(ph*Math.PI*1.5))*10;sx=Math.sin(ph*Math.PI*.75)>=0?1:-1}
+    else if(tr===2){rot=Math.sin(ph*Math.PI*2)*8}
+    else cy=660-Math.abs(Math.sin(ph*6))*1.5;
+    if(tr===2&&!reduce)cx=95+Math.sin(ph*Math.PI/2)*18;
+    cl.setAttribute('transform',`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(.62*sx).toFixed(2)} .62)`);
+    if(tr===0)[...cb.children].forEach((b,i)=>{const a=tt*5+i*2.094;b.setAttribute('transform',`translate(${(cx+11*Math.cos(a)).toFixed(1)} ${(cy-30-Math.abs(Math.sin(a))*20).toFixed(1)})`)});
+    if(tr===3)cb.setAttribute('transform',`translate(${(cx-34).toFixed(1)} ${(cy-40-ph*4).toFixed(1)})`);else cb.removeAttribute('transform')}
   $('fwheel').setAttribute('transform',`rotate(${(tt*14)%360} 105 775)`);
   for(const g of gonds){const a=tt*14*Math.PI/180+g.i*Math.PI/3;g.g.setAttribute('transform',`translate(${(105+68*Math.cos(a)).toFixed(1)} ${(775+68*Math.sin(a)).toFixed(1)})`)}
   $('vship').setAttribute('transform',`translate(300 712) rotate(${((vRiders?26:4)*Math.sin(tt*1.3)).toFixed(2)})`);
@@ -580,7 +631,7 @@ requestAnimationFrame(frame);
 
 function svgPt(e){const m=scene.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):{x:0,y:0}}
 let pending=null;
-const RINFO={ferris:[6,'관람차 출발~ 하늘 높이 올라간다'],viking:[4,'바이킹 출발! 손잡이 꼭 잡아~'],cups:[8,'빙글빙글 커피잔~ 어지러워']};
+const RINFO={ferris:[6,'관람차 출발~ 하늘 높이 올라간다'],viking:[4,'바이킹 출발! 손잡이 꼭 잡아~'],cups:[8,'빙글빙글 커피잔~ 어지러워'],show:[6,'삐에로 쇼 시작! 박수 짝짝짝']};
 scene.addEventListener('click',e=>{
   if(!me){toast('먼저 캐릭터를 만들어 주세요!');openEditor();return}
   const pl=e.target.closest('[data-place]');
@@ -618,10 +669,10 @@ function renderStatus(){
   if(!me){st.textContent='아직 입장 전';['offBtn','eatBtn','tossBtn'].forEach(i=>$(i).hidden=true);return}
   const r=rideOf(me),h=holdOf(me);
   const food=h?(FOODN[h]||'슬러시'):'';
-  st.textContent=r==='carousel'?'회전목마 타는 중 ♪':r==='coaster'?'롤러코스터 타는 중! 꺄아아':r==='bumper'?'범퍼카 타는 중! 쿵쾅쿵쾅':r==='ferris'?'관람차 타는 중~ 경치 최고':r==='viking'?'바이킹 타는 중! 으아아아':r==='cups'?'회전컵 타는 중~ 빙글빙글':food?`${food} 먹는 중 (${3-bitesOf(me)}입 남음)`:'놀이공원 산책 중';
+  st.textContent=r==='carousel'?'회전목마 타는 중 ♪':r==='coaster'?'롤러코스터 타는 중! 꺄아아':r==='bumper'?'범퍼카 타는 중! 쿵쾅쿵쾅':r==='ferris'?'관람차 타는 중~ 경치 최고':r==='viking'?'바이킹 타는 중! 으아아아':r==='cups'?'회전컵 타는 중~ 빙글빙글':r==='show'?'삐에로 쇼 보는 중 👏':food?`${food} 먹는 중 (${3-bitesOf(me)}입 남음)`:'놀이공원 산책 중';
   $('offBtn').hidden=!r;$('eatBtn').hidden=!h;$('tossBtn').hidden=!h;
 }
-function statusOf(d){const r=rideOf(d),h=holdOf(d);if(!isOn(d))return'집에 감';if(r==='carousel')return'회전목마';if(r==='coaster')return'롤러코스터';if(r==='bumper')return'범퍼카';if(r==='ferris')return'관람차';if(r==='viking')return'바이킹';if(r==='cups')return'회전컵';if(h&&FOODN[h])return FOODN[h]+' 냠냠';if(h)return'슬러시 쭈욱';return'산책 중'}
+function statusOf(d){const r=rideOf(d),h=holdOf(d);if(!isOn(d))return'집에 감';if(r==='carousel')return'회전목마';if(r==='coaster')return'롤러코스터';if(r==='bumper')return'범퍼카';if(r==='ferris')return'관람차';if(r==='viking')return'바이킹';if(r==='cups')return'회전컵';if(r==='show')return'삐에로 쇼';if(h&&FOODN[h])return FOODN[h]+' 냠냠';if(h)return'슬러시 쭈욱';return'산책 중'}
 function renderWho(){
   const ul=$('who');ul.textContent='';
   const ids=[...guests.keys()].sort((a,b)=>(isOn(guests.get(b))-isOn(guests.get(a)))||((guests.get(b).at||0)-(guests.get(a).at||0)));
@@ -687,7 +738,7 @@ function renderEditor(){
   if(cat==='balloon')b=`<div class="lbl">풍선 색</div>`+sw('blc',BALC,draft.blc)+`<div class="lbl">풍선 모양</div>`+tiles('balloon',BALLOONS,'-20 -36 150 170');
   if(cat==='hair')b=`<div class="lbl">머리 색</div>`+sw('hc',HCS,draft.hc)+`<div class="lbl">머리 모양</div>`+tiles('hair',HAIRS,'4 -4 112 108');
   if(cat==='face')b=`<div class="lbl">표정</div>`+tiles('face',FACES,'26 36 68 44');
-  if(cat==='outfit')b=`<div class="lbl">옷 색</div>`+sw('oc',OCS,draft.oc)+`<div class="lbl">옷 종류</div>`+tiles('outfit',OUTFITS,'24 76 72 58');
+  if(cat==='outfit')b=`<div class="lbl">옷 색</div>`+sw('oc',OCS,draft.oc)+`<div class="lbl">옷 종류</div>`+tiles('outfit',OUTFITS,'22 74 76 60');
   if(cat==='glasses')b=`<div class="lbl">안경</div>`+tiles('glasses',GLASSES,'26 36 68 44');
   if(cat==='skin')b=`<div class="lbl">피부색</div>`+sw('skin',SKINS,draft.skin);
   $('optBody').innerHTML=b;
