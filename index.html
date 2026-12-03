@@ -394,6 +394,7 @@ function render(){
   const G=$('ground'),seen=new Set();
   for(const [id,d] of guests){
     if(rideOf(d))continue;
+    if(id!==uid&&!isOn(d))continue; /* 집에 간 친구는 놀이공원에서 숨김 */
     seen.add(id);if(!gl[id])gl[id]=charG(G,.36,id);
     const o=gl[id],cfg=clean(d.cfg),key=JSON.stringify([cfg,holdOf(d),bitesOf(d)]);
     if(o.key!==key){o.inner.innerHTML=avatar(cfg,{hold:holdOf(d),bites:bitesOf(d)});o.key=key}
